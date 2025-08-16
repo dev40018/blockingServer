@@ -1,0 +1,32 @@
+package server;
+
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.net.ServerSocket;
+
+public class BlockingServer {
+
+    public void start(int portNumber) {
+        //create a server socket that is accessible only on the server listening for connection attempts from other clients or sockets
+        try(var serverSocket = new ServerSocket(portNumber)){
+            //it's going to block and wait for a client to come in, its Stream Socket by default meaning its supporting TCP/IP
+            System.out.println("Waiting For clients");
+            var clientSocket = serverSocket.accept();
+            //after clientSocket is
+            var clientIP = clientSocket.getInetAddress().getHostAddress();
+            var clientPort = clientSocket.getPort();
+            //get the input from client in byte format, take it as InputStreamReader to convert it into chars and then wrap it around BufferReader to read accumulated data
+            var clientInput = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+
+            //reading Inputs line by line
+            for(String inputLine; (inputLine = clientInput.readLine()) != null;){
+                System.out.println("Client IP: " + clientIP +" Client Port: "+clientPort+" ->: " + inputLine);
+            }
+
+        }catch (IOException e){
+            throw new RuntimeException(e.getMessage());
+        }
+    }
+}
