@@ -6,5 +6,8 @@ import java.util.Scanner;
 public class Main {
     final int PORT_NUMBER = 23324;
     public static void main(String[] args) {
+        try(var scanner = new Scanner(System.in)){
+
+        }
     }
 }
