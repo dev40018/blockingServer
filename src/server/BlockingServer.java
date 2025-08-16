@@ -7,18 +7,32 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.concurrent.Executors;
 
 public class BlockingServer {
 
     public void start(int portNumber) {
         //create a server socket that is accessible only on the server listening for connection attempts from other clients or sockets
         try(var serverSocket = new ServerSocket(portNumber)){
-            //it's going to block and wait for a client to come in, its Stream Socket by default meaning its supporting TCP/IP
-            System.out.println("Waiting For clients");
-            Socket clientSocket = serverSocket.accept();
-            System.out.println("Client Connected");
+            try(var executor = Executors.newVirtualThreadPerTaskExecutor()){
+                while (true){
+                    //it's going to block and wait for a client to come in, its Stream Socket by default meaning its supporting TCP/IP
+                    System.out.println("Waiting For clients");
+                    //iterate to look for client sockets
+                    Socket clientSocket = serverSocket.accept();
+                    //when we get a new client, submit it into a virtual thread
+                    executor.submit(() ->{
+                        System.out.println("Client Connected");
+                        try {
+                            showClientInfo(clientSocket);
+                        } catch (IOException e) {
+                            System.out.println(e.getMessage());
+                        }
+                    });
 
-            showClientInfo(clientSocket);
+                }
+            }
+
 
         }catch (IOException e){
             System.out.println(e.getMessage());
