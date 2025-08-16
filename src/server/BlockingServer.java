@@ -4,6 +4,7 @@ package server;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
 
@@ -15,6 +16,7 @@ public class BlockingServer {
             //it's going to block and wait for a client to come in, its Stream Socket by default meaning its supporting TCP/IP
             System.out.println("Waiting For clients");
             Socket clientSocket = serverSocket.accept();
+            System.out.println("Client Connected");
 
             showClientInfo(clientSocket);
 
@@ -28,11 +30,19 @@ public class BlockingServer {
         var clientIP = clientSocket.getInetAddress().getHostAddress();
         var clientPort = clientSocket.getPort();
         //get the input from client in byte format, take it as InputStreamReader to convert it into chars and then wrap it around BufferReader to read accumulated data
-        var clientInput = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-
-        //reading Inputs line by line
-        for(String inputLine; (inputLine = clientInput.readLine()) != null;){
-            System.out.println("Client IP: " + clientIP +" Client Port: "+clientPort+" ->: " + inputLine);
+        // you should close the InputStream after your job is done
+        try(
+                var clientInput = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+                var output = new PrintWriter( clientSocket.getOutputStream(), true);
+                ){
+            //reading Inputs line by line
+            for(String inputLine; (inputLine = clientInput.readLine()) != null;){
+                System.out.println("Client IP: " + clientIP +" Client Port: "+clientPort+" ->: " + inputLine);
+                //write some data back to client by first get clientSocket.getOutputStream() and then wrap it around PrintStream
+                output.println(new StringBuilder(inputLine).reverse());
+            }
         }
+
+
     }
 }
